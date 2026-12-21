@@ -1,19 +1,20 @@
 # Suzu — a tiny bell for your machines (sylin-org/suzu).
-# Linux x86_64 only for now: Homebrew itself needs glibc, so the formula
-# uses the gnu archive; the macOS tier is planned, not yet built, and
-# Homebrew reports the formula as unsupported there until it ships.
+# Linux x86_64 and aarch64 release tarballs (macOS bottles planned).
 # Users: brew install sylin-org/tap/suzu
 class Suzu < Formula
-  desc "A tiny bell for your machines — companion displays for software events"
-  homepage "https://sylin.org/suzu/"
-  version "0.1.0"
+  desc "Tiny, zero-config presence display service for USB displays and terminals"
+  homepage "https://github.com/sylin-org/suzu"
+  version "0.3.1"
   license "MIT"
 
-  depends_on arch: :x86_64
-
   on_linux do
-    url "https://github.com/sylin-org/suzu/releases/download/v#{version}/suzu-v#{version}-x86_64-linux-gnu.tar.gz"
-    sha256 "cc57d3d95fd23247f2145487d4e71eac9cc9ff0f05da950264c65d8871fce525"
+    if Hardware::CPU.intel?
+      url "https://github.com/sylin-org/suzu/releases/download/v#{version}/suzu-linux-x86_64.tar.gz"
+      sha256 "81b353491245ce00ad10055eef3a063c13133d23600802520721580591aa816b"
+    elsif Hardware::CPU.arm?
+      url "https://github.com/sylin-org/suzu/releases/download/v#{version}/suzu-linux-aarch64.tar.gz"
+      sha256 "02848ed2721b576feab1148019bf81220c833abdb7549f14997f109e0ef2024c"
+    end
   end
 
   def install
@@ -22,15 +23,20 @@ class Suzu < Formula
 
   def caveats
     <<~EOS
-      The binary carries its own hardware manifests, firmware payloads,
-      and workbench UI. Deploy the service (systemd or OpenRC):
-        sudo suzu install
-      then open the workbench: http://127.0.0.1:7899
-      First steps: suzu scan · suzu prepare · suzu serve
+      The binary carries its own hardware manifests, embedded firmware,
+      and web UI (/app/). To set up udev rules, serial permissions,
+      SELinux labels, and the background service interactively:
+        suzu install
+
+      Quick commands:
+        suzu doctor   # verify service, PATH, and USB permissions
+        suzu launch   # open http://127.0.0.1:7899/app/
+        suzu setup    # silicon-verify and flash a plugged-in USB display
+        suzu pulse    # full-screen terminal presence display
     EOS
   end
 
-  def test
-    assert_match version.to_s, shell_output("#{bin}/suzu version")
+  test do
+    assert_match version.to_s, shell_output("#{bin}/suzu --version")
   end
 end
