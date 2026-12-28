@@ -4,16 +4,16 @@
 class Suzu < Formula
   desc "Tiny, zero-config presence display service for USB displays and terminals"
   homepage "https://github.com/sylin-org/suzu"
-  version "0.5.0"
+  version "0.6.0"
   license "MIT"
 
   on_linux do
     if Hardware::CPU.intel?
       url "https://github.com/sylin-org/suzu/releases/download/v#{version}/suzu-linux-x86_64.tar.gz"
-      sha256 "f30b61135b39dbdaddb995c3529f005f8d9e6390596f3084290192c4d62f6f24"
+      sha256 "cdb09287a685713f442a13daf901ec37e5ae37f2b6de42a0a2bbd7069c4e1d8a"
     elsif Hardware::CPU.arm?
       url "https://github.com/sylin-org/suzu/releases/download/v#{version}/suzu-linux-aarch64.tar.gz"
-      sha256 "f32fd994b7fe7836f344ce8d1fc3c18feba63094de06965eca1154bec82814da"
+      sha256 "ac3ad063989e027ff79dec2d438d3b2694ca1ddf6f607914d152364218a10ce5"
     end
   end
 
